@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Appartement - Contamines-Montjoie</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: #34495e;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #3498db;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        section {
+            margin: 3rem 0;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 0.5rem;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            aspect-ratio: 4/3;
+            background: #ecf0f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+
+        .gallery-item span {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .info-card {
+            background: #ecf0f1;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .info-card h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .conseils-list {
+            margin-top: 1rem;
+        }
+
+        .conseil-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            border-left: 4px solid #27ae60;
+        }
+
+        .conseil-item h3 {
+            color: #27ae60;
+            margin-bottom: 0.5rem;
+        }
+
+        .calendar {
+            margin-top: 2rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            background: #3498db;
+            padding: 1rem;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .calendar-header button {
+            background: white;
+            color: #3498db;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .calendar-header button:hover {
+            background: #ecf0f1;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 1rem;
+        }
+
+        .day-header {
+            text-align: center;
+            font-weight: bold;
+            padding: 0.5rem;
+            background: #34495e;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .day:hover {
+            background: #ecf0f1;
+            transform: scale(1.05);
+        }
+
+        .day.empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+        }
+
+        .day.reserved {
+            background: #e74c3c;
+            color: white;
+            cursor: not-allowed;
+        }
+
+        .day.selected {
+            background: #27ae60;
+            color: white;
+        }
+
+        .reservation-form {
+            margin-top: 2rem;
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 8px;
+        }
+
+        .form-group {
+            margin: 1rem 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button.submit-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background 0.3s;
+        }
+
+        button.submit-btn:hover {
+            background: #229954;
+        }
+
+        .legend {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            section {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🏔️ Appartement Les Contamines-Montjoie</h1>
+        <p>Votre refuge au cœur des Alpes</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#presentation">Présentation</a></li>
+            <li><a href="#photos">Photos</a></li>
+            <li><a href="#materiel">Matériel</a></li>
+            <li><a href="#lieu">Le Village</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#infos-utiles">Infos Utiles</a></li>
+            <li><a href="#reservation">Réservation</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <section id="presentation">
+            <h2>Présentation</h2>
+            <p style="font-size: 1.1rem; line-height: 1.8;">
+                Bienvenue dans notre charmant appartement situé aux Contamines-Montjoie, village authentique au pied du Mont-Blanc. 
+                Idéal pour les amoureux de la montagne, notre logement vous offre confort et tranquillité, que ce soit pour un séjour 
+                en hiver sur les pistes de ski ou en été pour découvrir les magnifiques sentiers de randonnée.
+            </p>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🏠 Capacité</h3>
+                    <p>6 personnes</p>
+                </div>
+                <div class="info-card">
+                    <h3>🛏️ Chambres</h3>
+                    <p>3 chambres</p>
+                </div>
+                <div class="info-card">
+                    <h3>🚿 Salle de bain</h3>
+                    <p>1 salle de bain + 1 WC séparé</p>
+                </div>
+                <div class="info-card">
+                    <h3>📏 Surface</h3>
+                    <p>65 m²</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="photos">
+            <h2>Galerie Photos</h2>
+            <p style="margin-bottom: 1rem; color: #7f8c8d;">Cliquez sur une photo pour l'agrandir</p>
+            <div class="gallery">
+                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
+                    <span>📷</span>
+                </div>
+                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
+                    <span>📷</span>
+                </div>
+                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
+                    <span>📷</span>
+                </div>
+                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
+                    <span>📷</span>
+                </div>
+                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
+                    <span>📷</span>
+                </div>
+                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
+                    <span>📷</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="materiel">
+            <h2>Inventaire du Matériel</h2>
+            
+            <h3 style="color: #3498db; margin-top: 2rem;">🍳 Cuisine</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Électroménager</h3>
+                    <p>• Four encastré (1)<br>
+                    • Plaques induction 4 feux (1)<br>
+                    • Micro-ondes (1)<br>
+                    • Lave-vaisselle (1)<br>
+                    • Réfrigérateur-congélateur (1)<br>
+                    • Cafetière Nespresso (1)<br>
+                    • Bouilloire électrique (1)<br>
+                    • Grille-pain (1)<br>
+                    • Raclette (1)<br>
+                    • Fondue savoyarde (1)</p>
+                </div>
+                <div class="info-card">
+                    <h3>Vaisselle & Ustensiles</h3>
+                    <p>• Assiettes plates (8)<br>
+                    • Assiettes creuses (8)<br>
+                    • Assiettes à dessert (8)<br>
+                    • Verres à eau (8)<br>
+                    • Verres à vin (8)<br>
+                    • Tasses à café (8)<br>
+                    • Couverts complets (8)<br>
+                    • Casseroles (3)<br>
+                    • Poêles (2)<br>
+                    • Plats four (2)<br>
+                    • Saladiers (2)</p>
+                </div>
+            </div>
+
+            <h3 style="color: #3498db; margin-top: 2rem;">🛏️ Chambres & Linge</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Literie</h3>
+                    <p>• Chambre 1 : Lit double 160x200 (1)<br>
+                    • Chambre 2 : Lits simples 90x200 (2)<br>
+                    • Chambre 3 : Lit double 140x200 (1)<br>
+                    • Canapé convertible salon 140x190 (1)<br>
+                    • Oreillers (12)<br>
+                    • Couettes (6)<br>
+                    • Couvertures supplémentaires (4)</p>
+                </div>
+                <div class="info-card">
+                    <h3>Linge fourni</h3>
+                    <p>• Draps housse (6 jeux)<br>
+                    • Taies d'oreiller (12)<br>
+                    • Housses de couette (6)<br>
+                    • Serviettes de bain (8)<br>
+                    • Serviettes de toilette (8)<br>
+                    • Tapis de bain (2)<br>
+                    • Torchons cuisine (6)<br>
+                    • Serpillières (2)</p>
+                </div>
+            </div>
+
+            <h3 style="color: #3498db; margin-top: 2rem;">📺 Salon & Multimédia</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Équipement</h3>
+                    <p>• TV écran plat 55" (1)<br>
+                    • Box Internet Fibre<br>
+                    • Canapé 3 places (1)<br>
+                    • Fauteuils (2)<br>
+                    • Table basse (1)<br>
+                    • Lampes (4)<br>
+                    • Cheminée décorative (1)</p>
+                </div>
+            </div>
+
+            <h3 style="color: #3498db; margin-top: 2rem;">🧹 Ménage & Entretien</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Matériel disponible</h3>
+                    <p>• Aspirateur (1)<br>
+                    • Balai + pelle (1)<br>
+                    • Serpillière + seau (1)<br>
+                    • Fer à repasser + table (1)<br>
+                    • Étendoir à linge (1)<br>
+                    • Produits d'entretien de base<br>
+                    • Sacs poubelle</p>
+                </div>
+            </div>
+
+            <h3 style="color: #3498db; margin-top: 2rem;">🎿 Équipements annexes</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Local à skis</h3>
+                    <p>• Casiers personnels (2)<br>
+                    • Chauffe-chaussures (1 - 4 paires)<br>
+                    • Porte-skis muraux<br>
+                    • Banc (1)</p>
+                </div>
+                <div class="info-card">
+                    <h3>Parking</h3>
+                    <p>• Place couverte n°12<br>
+                    • Badge d'accès (1)<br>
+                    • Prise électrique disponible</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="lieu">
+            <h2>Les Contamines-Montjoie</h2>
+            
+            <div style="background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); padding: 2rem; border-radius: 10px; color: white; margin-bottom: 2rem;">
+                <h3 style="color: white; border: none; margin-bottom: 1rem;">❄️ EN HIVER</h3>
+            </div>
+
+            <div class="conseils-list">
+                <div class="conseil-item">
+                    <h3>⛷️ Domaine skiable</h3>
+                    <p><strong>Distance :</strong> 500m de l'appartement (5 min à pied)<br>
+                    <strong>Domaine :</strong> 120 km de pistes reliées (Contamines + Hauteluce)<br>
+                    <strong>Pistes :</strong> 6 vertes • 16 bleues • 14 rouges • 6 noires<br>
+                    <strong>Remontées :</strong> 29 remontées mécaniques<br>
+                    <strong>Altitude :</strong> 1164m - 2500m<br>
+                    <strong>Domaine adapté :</strong> Familles et skieurs confirmés</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>🎿 Location de matériel</h3>
+                    <p><strong>Intersport</strong> - 200m - Tél: 04 50 47 00 00<br>
+                    <strong>Sport 2000</strong> - 300m - Tél: 04 50 47 01 01<br>
+                    <strong>Skiset</strong> - Front de neige - Tél: 04 50 47 02 02<br>
+                    💡 <em>Réservez en ligne pour -20%</em></p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>🏫 Écoles de ski</h3>
+                    <p><strong>ESF Contamines</strong> - Cours collectifs et particuliers<br>
+                    <strong>ESI Freedom</strong> - École indépendante<br>
+                    <strong>Jardin des neiges</strong> - Pour les 3-6 ans</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>🌨️ Autres activités hivernales</h3>
+                    <p>• Raquettes : 30 km d'itinéraires balisés<br>
+                    • Ski de fond : 18 km de pistes<br>
+                    • Luge : piste sécurisée 500m<br>
+                    • Parapente : vols baptême possibles<br>
+                    • Spa & bien-être : Centre thermal à 12km</p>
+                </div>
+            </div>
+
+            <div style="background: linear-gradient(135deg, #55efc4 0%, #00b894 100%); padding: 2rem; border-radius: 10px; color: white; margin: 3rem 0 2rem 0;">
+                <h3 style="color: white; border: none; margin-bottom: 1rem;">🌞 EN ÉTÉ</h3>
+            </div>
+
+            <div class="conseils-list">
+                <div class="conseil-item">
+                    <h3>🥾 Randonnées</h3>
+                    <p><strong>Lac Jovet</strong> - Difficulté: moyenne - 4h - Dénivelé: 700m<br>
+                    <strong>Col du Bonhomme</strong> - Difficulté: difficile - 6h - Dénivelé: 1100m<br>
+                    <strong>Cascade de la Gruvaz</strong> - Difficulté: facile - 1h30 - Dénivelé: 200m<br>
+                    <strong>Tour du Mont-Blanc</strong> - Étape possible depuis le village<br>
+                    📍 Topoguides disponibles à l'Office de Tourisme</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>🚵 VTT & Vélo</h3>
+                    <p>• 150 km de sentiers balisés<br>
+                    • Bike park accessible par télécabine<br>
+                    • Location e-bikes disponible<br>
+                    • Pistes pour tous niveaux</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>🧗 Activités nature</h3>
+                    <p>• Via ferrata : 2 parcours (facile et sportif)<br>
+                    • Escalade : site naturel de Lay<br>
+                    • Canyoning : sorties encadrées<br>
+                    • Pêche en torrent : carte obligatoire<br>
+                    • Parc aventure : parcours accrobranche</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>🏊 Détente & loisirs</h3>
+                    <p>• Piscine municipale chauffée<br>
+                    • Lac de baignade à Combloux (20km)<br>
+                    • Golf 18 trous à Saint-Gervais (12km)<br>
+                    • Thermes de Saint-Gervais</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>🎭 Animations & culture</h3>
+                    <p>• Marché local : jeudi matin<br>
+                    • Fête de la montagne : fin juillet<br>
+                    • Concerts en plein air : tous les mercredis<br>
+                    • Visites guidées du patrimoine<br>
+                    • Musée d'art sacré baroque</p>
+                </div>
+            </div>
+
+            <h3 style="color: #2c3e50; margin-top: 3rem; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem;">📍 Adresses utiles dans le village</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🏢 Office de Tourisme</h3>
+                    <p>18 Route de Notre-Dame de la Gorge<br>
+                    74170 Les Contamines-Montjoie<br>
+                    Tél: 04 50 47 01 58<br>
+                    <a href="https://www.lescontamines.com" target="_blank" style="color: #3498db;">www.lescontamines.com</a></p>
+                </div>
+                <div class="info-card">
+                    <h3>🛒 Supermarché Carrefour</h3>
+                    <p>Route de Notre-Dame<br>
+                    300m de l'appartement<br>
+                    Ouvert 8h-19h30<br>
+                    Tél: 04 50 47 00 50</p>
+                </div>
+                <div class="info-card">
+                    <h3>🥖 Boulangerie L'Épi d'Or</h3>
+                    <p>Place de l'Église<br>
+                    Ouvert 6h30-19h<br>
+                    Pain frais, viennoiseries<br>
+                    Tél: 04 50 47 00 25</p>
+                </div>
+                <div class="info-card">
+                    <h3>💊 Pharmacie</h3>
+                    <p>Centre village<br>
+                    Lun-Sam 9h-12h / 14h-19h<br>
+                    Pharmacie de garde: 15<br>
+                    Tél: 04 50 47 00 12</p>
+                </div>
+                <div class="info-card">
+                    <h3>🏥 Médecin</h3>
+                    <p>Cabinet médical<br>
+                    Dr. Martin & Dr. Dubois<br>
+                    Sur RDV<br>
+                    Tél: 04 50 47 01 23</p>
+                </div>
+                <div class="info-card">
+                    <h3>🅿️ Parking public</h3>
+                    <p>Parking des Loyers<br>
+                    Gratuit<br>
+                    À 200m du centre<br>
+                    Accessible 24h/24</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="services">
+            <h2>Services Inclus & Options</h2>
+            
+            <div class="conseils-list">
+                <div class="conseil-item" style="border-left: 4px solid #27ae60;">
+                    <h3>✅ Services INCLUS dans la location</h3>
+                    <p>• <strong>Linge de maison</strong> : draps, housses de couette, taies d'oreiller pour tous les lits<br>
+                    • <strong>Linge de toilette</strong> : serviettes de bain et de toilette pour 6 personnes<br>
+                    • <strong>Torchons</strong> : 6 torchons de cuisine<br>
+                    • <strong>WiFi Fibre</strong> : Internet haut débit illimité<br>
+                    • <strong>Charges</strong> : électricité, eau, chauffage<br>
+                    • <strong>Parking</strong> : 1 place couverte sécurisée<br>
+                    • <strong>Local à skis</strong> : avec chauffe-chaussures</p>
+                </div>
+
+                <div class="conseil-item" style="border-left: 4px solid #3498db;">
+                    <h3>💶 Services EN OPTION (sur demande)</h3>
+                    <p><strong>Ménage de fin de séjour</strong> : 80€<br>
+                    <em>Nettoyage complet de l'appartement, changement des draps et linge</em><br><br>
+                    
+                    <strong>Linge de lit supplémentaire</strong> : 15€/jeu<br>
+                    <em>Si vous souhaitez changer les draps en cours de séjour</em><br><br>
+                    
+                    <strong>Kit bébé</strong> : 30€/séjour<br>
+                    <em>Lit parapluie + chaise haute + baignoire</em><br><br>
+                    
+                    <strong>Ménage mi-séjour</strong> : 50€<br>
+                    <em>Pour les séjours de 2 semaines et plus</em><br><br>
+                    
+                    <strong>Livraison de courses</strong> : 25€ + coût des courses<br>
+                    <em>Appartement prêt avec vos courses à l'arrivée</em></p>
+                </div>
+
+                <div class="conseil-item" style="border-left: 4px solid #e74c3c;">
+                    <h3>⚠️ À votre charge</h3>
+                    <p>• Ménage de fin de séjour si non pris en option<br>
+                    • Taxe de séjour : 1,50€/adulte/nuit (à régler sur place)<br>
+                    • Forfaits de ski<br>
+                    • Location de matériel de ski<br>
+                    • Caution : 500€ (chèque non encaissé ou empreinte CB)</p>
+                </div>
+
+                <div class="conseil-item" style="border-left: 4px solid #9b59b6;">
+                    <h3>🧺 Blanchisserie</h3>
+                    <p><strong>Laverie automatique du village</strong><br>
+                    Adresse : Place du Frêne, 74170 Les Contamines<br>
+                    Ouvert 7j/7 - 7h-22h<br>
+                    Machine 8kg : 5€ | Sèche-linge : 3€<br><br>
+                    
+                    <strong>Pressing La Montagne</strong><br>
+                    Route de Notre-Dame<br>
+                    Tél: 04 50 47 03 03<br>
+                    Dépôt avant 10h / Retrait après 17h</p>
+                </div>
+            </div>
+
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 1.5rem; border-radius: 8px; margin-top: 2rem;">
+                <h3 style="color: #856404; margin-bottom: 0.5rem;">🔑 Accès à l'appartement - Boîte à clés</h3>
+                <p style="color: #856404; margin-bottom: 1rem;">L'appartement est équipé d'une boîte à clés électronique <strong>KeyCafe</strong>.</p>
+                <p style="color: #856404; margin-bottom: 1rem;">📱 <strong>Téléchargez l'application KeyCafe :</strong></p>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <a href="https://apps.apple.com/fr/app/keycafe/id1234567890" target="_blank" 
+                       style="background: #000; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; display: inline-block;">
+                        📱 App Store (iOS)
+                    </a>
+                    <a href="https://play.google.com/store/apps/details?id=com.keycafe" target="_blank" 
+                       style="background: #34A853; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; display: inline-block;">
+                        🤖 Google Play (Android)
+                    </a>
+                </div>
+                <p style="color: #856404; margin-top: 1rem;"><strong>Code d'accès :</strong> Envoyé par SMS et email 48h avant votre arrivée<br>
+                <strong>Localisation :</strong> Entrée principale de la résidence, à gauche de la porte</p>
+            </div>
+        </section>
+
+        <section id="infos-utiles">
+            <h2>Informations Pratiques</h2>
+            
+            <h3 style="color: #2c3e50; margin-top: 2rem;">📞 Numéros Utiles</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🚨 Urgences</h3>
+                    <p>SAMU : 15<br>Pompiers : 18<br>Police : 17</p>
+                </div>
+                <div class="info-card">
+                    <h3>🏥 Santé</h3>
+                    <p>Pharmacie : 04 50 47 00 12<br>Médecin : 04 50 47 01 23<br>Clinique : 04 50 47 10 00</p>
+                </div>
+                <div class="info-card">
+                    <h3>🛣️ Routes & Transports</h3>
+                    <p>Info Trafic : 07 62 27 41 84<br>Taxi : 04 50 47 03 03<br>SNCF : 36 35</p>
+                </div>
+                <div class="info-card">
+                    <h3>⛽ Services</h3>
+                    <p>Dépannage : 04 50 47 05 05<br>Électricité : 09 69 32 15 15<br>Plomberie : 04 50 47 06 06</p>
+                </div>
+                <div class="info-card">
+                    <h3>🏢 Administration</h3>
+                    <p>Mairie : 04 50 47 00 57<br>Office Tourisme : 04 50 47 01 58</p>
+                </div>
+                <div class="info-card">
+                    <h3>✈️ Aéroports</h3>
+                    <p>Genève : 30km<br>Chamonix : 12km<br>Annecy : 45km</p>
+                </div>
+            </div>
+
+            <h3 style="color: #2c3e50; margin-top: 3rem;">🎿 Tarifs Forfaits de Ski (Saison 2024-2025)</h3>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                    <tr style="background: #34495e; color: white;">
+                        <th style="padding: 1rem; text-align: left; border: 1px solid #ddd;">Type de forfait</th>
+                        <th style="padding: 1rem; text-align: center; border: 1px solid #ddd;">Prix</th>
+                        <th style="padding: 1rem; text-align: left; border: 1px solid #ddd;">Détails</th>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border: 1px solid #ddd;">Journée adulte</td>
+                        <td style="padding: 1rem; text-align: center; border: 1px solid #ddd;"><strong>52€</strong></td>
+                        <td style="padding: 1rem; border: 1px solid #ddd;">Accès illimité toute la journée</td>
+                    </tr>
+                    <tr style="background: #ecf0f1;">
+                        <td style="padding: 1rem; border: 1px solid #ddd;">Demi-journée</td>
+                        <td style="padding: 1rem; text-align: center; border: 1px solid #ddd;"><strong>38€</strong></td>
+                        <td style="padding: 1rem; border: 1px solid #ddd;">À partir de 13h</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 1rem; border: 1px solid #ddd;">6 jours</td>
+                        <td style="padding: 1rem; text-align: center; border: 1px solid #ddd;"><strong>285€</strong></td>
+                        <td style="padding: 1rem; border: 1px solid #ddd;">Forfait semaine</td>
+                    </tr>
+                </table>
+            </div>
+            <p style="margin-top: 1rem; color: #7f8c8d; font-size: 0.9rem;">
+                💡 <strong>Bon plan :</strong> Achat en ligne sur <a href="https://www.lescontamines.com" target="_blank" style="color: #3498db;">www.lescontamines.com</a> = -10%<br>
+                📅 Forfaits famille et groupe : tarifs dégressifs disponibles<br>
+                🎿 Gratuit pour les moins de 5 ans et plus de 75 ans
+            </p>
+
+            <h3 style="color: #2c3e50; margin-top: 3rem;">🚗 Accès & Distances</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>✈️ Depuis aéroports</h3>
+                    <p>Genève : 90 min par route<br>Lyon : 2h30 par route<br>Chambéry : 1h30 par route</p>
+                </div>
+                <div class="info-card">
+                    <h3>🚂 Gares</h3>
+                    <p>Saint-Gervais : 15km<br>Chamonix : 30km<br>Bonneville : 25km</p>
+                </div>
+                <div class="info-card">
+                    <h3>🏔️ Points d'intérêt</h3>
+                    <p>Domaine ski : 500m<br>Mont-Blanc : 8km<br>Chamonix : 30km</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="conseils">
+            <h2>Conseils Pratiques</h2>
+            
+            <div class="conseils-list">
+                <div class="conseil-item">
+                    <h3>🌡️ Chauffage & Température</h3>
+                    <p>• Thermostat dans l'entrée<br>
+                    • Température recommandée : 19-20°C<br>
+                    • Radiateurs individuels dans chaque pièce<br>
+                    • Mode économique disponible</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>🔌 Électricité</h3>
+                    <p>• Disjoncteur général à l'entrée<br>
+                    • Ne pas surcharger les prises (max 2 appareils par prise)<br>
+                    • Éteindre TV et ordinateur avant le départ<br>
+                    • Prises avec terre disponibles</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>💧 Eau & Plomberie</h3>
+                    <p>• Robinet d'arrêt principal sous l'évier cuisine<br>
+                    • Eau chaude : 5-10 minutes pour monter<br>
+                    • En cas de fuite : fermer le robinet principal<br>
+                    • Contacter le propriétaire immédiatement</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>🔐 Sécurité</h3>
+                    <p>• Verrouiller portes et fenêtres en quittant<br>
+                    • Ranger objets de valeur dans le coffre<br>
+                    • Fournir numéro de secours : 04 50 47 01 58<br>
+                    • Éclairage nocturne disponible</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>🗑️ Ménage & Déchets</h3>
+                    <p>• Containers à l'extérieur du bâtiment<br>
+                    • Tri sélectif obligatoire<br>
+                    • Poubelle cuisine fournie<br>
+                    • Vider les poubelles avant le départ</p>
+                </div>
+
+                <div class="conseil-item">
+                    <h3>📺 WiFi & Multimédia</h3>
+                    <p>• SSID : "Contamines_WiFi"<br>
+                    • Mot de passe : fourni à l'arrivée<br>
+                    • En cas de problème : redémarrer la box<br>
+                    • TV commandée simple, notice sur place</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="reservation">
+            <h2>Planning & Réservation</h2>
+            
+            <div class="calendar">
+                <div class="calendar-header">
+                    <button onclick="changeMonth(-1)">← Mois précédent</button>
+                    <h3 id="currentMonth" style="margin: 0;"></h3>
+                    <button onclick="changeMonth(1)">Mois suivant →</button>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #27ae60;"></div>
+                        <span>Disponible (sélectionné)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: white; border: 1px solid #ddd;"></div>
+                        <span>Disponible</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #e74c3c;"></div>
+                        <span>Réservé</span>
+                    </div>
+                </div>
+
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+
+            <div class="reservation-form">
+                <h3 style="margin-bottom: 1rem;">Formulaire de demande de réservation</h3>
+                <form action="https://formspree.io/f/xldqnzkp" method="POST">
+                    <input type="hidden" name="_subject" value="Nouvelle demande de réservation">
+                    <!-- Optionnel : rediriger vers une page merci -->
+                    <!-- <input type="hidden" name="_next" value="https://votre-site/merci.html"> -->
+
+                    <div class="form-group">
+                        <label for="selectedDates">Dates sélectionnées :</label>
+                        <input type="text" id="selectedDates" name="dates" readonly placeholder="Cliquez sur les dates du calendrier">
+                    </div>
+                    <div class="form-group">
+                        <label for="name">Nom & Prénom :</label>
+                        <input type="text" id="name" name="name" required placeholder="Votre nom complet">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email :</label>
+                        <input type="email" id="email" name="_replyto" required placeholder="votre.email@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Téléphone :</label>
+                        <input type="tel" id="phone" name="phone" required placeholder="06 XX XX XX XX">
+                    </div>
+                    <div class="form-group">
+                        <label for="guests">Nombre de personnes :</label>
+                        <input type="number" id="guests" name="guests" min="1" max="6" required placeholder="Entre 1 et 6">
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message (optionnel) :</label>
+                        <textarea id="message" name="message" placeholder="Votre demande ou question..."></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Envoyer la demande</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="contact">
+            <h2>Contact</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>📧 Email</h3>
+                    <p><a href="mailto:contact@lescontamines.fr" style="color: #3498db;">contact@lescontamines.fr</a></p>
+                </div>
+                <div class="info-card">
+                    <h3>📱 Téléphone</h3>
+                    <p><a href="tel:+33450470158" style="color: #3498db;">04 50 47 01 58</a></p>
+                </div>
+                <div class="info-card">
+                    <h3>🌐 Site Web</h3>
+                    <p><a href="https://www.lescontamines.com" target="_blank" style="color: #3498db;">www.lescontamines.com</a></p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Location Contamines-Montjoie - Tous droits réservés</p>
+    </footer>
+
+    <script>
+        let currentDate = new Date();
+        let selectedDates = [];
+        let reservedDates = ['2024-12-25', '2024-12-26', '2024-12-27', '2024-12-31', '2025-01-01'];
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+                              'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+            
+            document.getElementById('currentMonth').textContent = `${monthNames[month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            
+            const dayHeaders = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+            dayHeaders.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'day-header';
+                header.textContent = day;
+                grid.appendChild(header);
+            });
+            
+            const adjustedFirstDay = firstDay === 0 ? 6 : firstDay - 1;
+            
+            for (let i = 0; i < adjustedFirstDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'day empty';
+                grid.appendChild(emptyDay);
+            }
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'day';
+                dayElement.textContent = day;
+                
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                if (reservedDates.includes(dateStr)) {
+                    dayElement.classList.add('reserved');
+                } else if (selectedDates.includes(dateStr)) {
+                    dayElement.classList.add('selected');
+                }
+                
+                dayElement.onclick = () => selectDate(dateStr, dayElement);
+                grid.appendChild(dayElement);
+            }
+            
+            updateSelectedDatesDisplay();
+        }
+
+        function selectDate(dateStr, element) {
+            if (reservedDates.includes(dateStr)) return;
+            
+            if (selectedDates.includes(dateStr)) {
+                selectedDates = selectedDates.filter(d => d !== dateStr);
+                element.classList.remove('selected');
+            } else {
+                selectedDates.push(dateStr);
+                element.classList.add('selected');
+            }
+            
+            selectedDates.sort();
+            updateSelectedDatesDisplay();
+        }
+
+        function updateSelectedDatesDisplay() {
+            const input = document.getElementById('selectedDates');
+            if (selectedDates.length === 0) {
+                input.value = 'Sélectionnez des dates dans le calendrier';
+            } else {
+                input.value = selectedDates.map(d => {
+                    const date = new Date(d + 'T00:00:00');
+                    return date.toLocaleDateString('fr-FR');
+                }).join(', ');
+            }
+        }
+
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function submitReservation(event) {
+            event.preventDefault();
+            if (selectedDates.length === 0) {
+                alert('Veuillez sélectionner au moins une date !');
+                return;
+            }
+            alert('Demande de réservation envoyée ! Nous vous confirmerons rapidement par email.');
+        }
+
+        renderCalendar();
+    </script>
+</body>
+</html>
