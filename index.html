@@ -372,29 +372,28 @@
             </div>
         </section>
 
+        <!-- Galleries with categories -->
         <section id="photos">
-            <h2>Galerie Photos</h2>
-            <p style="margin-bottom: 1rem; color: #7f8c8d;">Cliquez sur une photo pour l'agrandir</p>
-            <div class="gallery">
-                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
-                    <span>📷</span>
-                </div>
-                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
-                    <span>📷</span>
-                </div>
-                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
-                    <span>📷</span>
-                </div>
-                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
-                    <span>📷</span>
-                </div>
-                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
-                    <span>📷</span>
-                </div>
-                <div class="gallery-item" onclick="alert('Ajoutez vos propres photos ici')">
-                    <span>📷</span>
-                </div>
-            </div>
+          <h2>Galerie Photos</h2>
+          <p style="margin-bottom: 1rem; color: #7f8c8d;">Cliquez sur une photo pour l'agrandir - sélectionnez une catégorie :</p>
+
+          <div class="gallery-categories" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1rem;">
+            <button class="cat-btn active" data-cat="interieur">Intérieur</button>
+            <button class="cat-btn" data-cat="exterieur">Extérieur</button>
+            <button class="cat-btn" data-cat="alentours">Alentours</button>
+          </div>
+
+          <div class="gallery-grid" id="photoGrid" style="display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:12px;">
+            <!-- vignettes générées par JS -->
+          </div>
+
+          <!-- Lightbox modal -->
+          <div id="lightbox" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); align-items:center; justify-content:center; z-index:9999;">
+            <button id="lbClose" style="position:absolute; top:20px; right:20px; background:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;">Fermer ✕</button>
+            <button id="lbPrev" style="position:absolute; left:20px; top:50%; transform:translateY(-50%); background:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;">◀</button>
+            <img id="lbImg" src="" alt="" style="max-width:90%; max-height:85%; border-radius:8px; box-shadow:0 8px 40px rgba(0,0,0,0.6);">
+            <button id="lbNext" style="position:absolute; right:20px; top:50%; transform:translateY(-50%); background:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;">▶</button>
+          </div>
         </section>
 
         <section id="materiel">
@@ -993,5 +992,108 @@
         // initialisation
         renderCalendar();
     </script>
+    <script>
+/* Configuration : indiquez le dossier et le nombre d'images par catégorie.
+   Exemple : images/interieur/1.jpg ... images/interieur/5.jpg
+   Modifiez 'count' si nécessaire ou changez 'prefix'/'ext'. */
+const photoConfig = {
+  interieur: { label: 'Intérieur', path: 'images/interieur/', prefix: '', ext: 'jpg', count: 6 },
+  exterieur: { label: 'Extérieur', path: 'images/exterieur/', prefix: '', ext: 'jpg', count: 4 },
+  alentours: { label: 'Alentours', path: 'images/alentours/', prefix: '', ext: 'jpg', count: 3 }
+};
+
+let currentCategory = 'interieur';
+let currentIndex = 0;
+let currentList = [];
+
+/* Utility to build file name — if your files are 1.jpg..N.jpg use prefix '' and number starts at 1.
+   If you use image-1.jpg set prefix 'image-'. */
+function buildPhotoList(catKey) {
+  const cfg = photoConfig[catKey];
+  const list = [];
+  for (let i = 1; i <= cfg.count; i++) {
+    const filename = `${cfg.path}${cfg.prefix}${i}.${cfg.ext}`;
+    list.push({ src: filename, caption: `${cfg.label} ${i}` });
+  }
+  return list;
+}
+
+function renderCategoryButtons() {
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === currentCategory);
+  });
+}
+
+function renderGallery(catKey) {
+  currentCategory = catKey;
+  currentList = buildPhotoList(catKey);
+  const grid = document.getElementById('photoGrid');
+  grid.innerHTML = '';
+  currentList.forEach((p, idx) => {
+    const wrapper = document.createElement('div');
+    wrapper.style = 'overflow:hidden; border-radius:8px; cursor:pointer; background:#f0f0f0; display:flex; align-items:center; justify-content:center; height:0; padding-bottom:75%; position:relative;';
+    const img = document.createElement('img');
+    img.src = p.src;
+    img.alt = p.caption;
+    img.style = 'position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .25s;';
+    wrapper.appendChild(img);
+    wrapper.addEventListener('click', () => openLightbox(idx));
+    wrapper.addEventListener('mouseover', () => img.style.transform = 'scale(1.05)');
+    wrapper.addEventListener('mouseout', () => img.style.transform = 'scale(1)');
+    grid.appendChild(wrapper);
+  });
+  renderCategoryButtons();
+}
+
+/* Lightbox */
+const lightbox = document.getElementById('lightbox');
+const lbImg = document.getElementById('lbImg');
+const lbClose = document.getElementById('lbClose');
+const lbPrev = document.getElementById('lbPrev');
+const lbNext = document.getElementById('lbNext');
+
+function openLightbox(idx) {
+  currentIndex = idx;
+  lbImg.src = currentList[currentIndex].src;
+  lightbox.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  lightbox.style.display = 'none';
+  document.body.style.overflow = '';
+  lbImg.src = '';
+}
+function prevLightbox() {
+  currentIndex = (currentIndex - 1 + currentList.length) % currentList.length;
+  lbImg.src = currentList[currentIndex].src;
+}
+function nextLightbox() {
+  currentIndex = (currentIndex + 1) % currentList.length;
+  lbImg.src = currentList[currentIndex].src;
+}
+
+lbClose.addEventListener('click', closeLightbox);
+lbPrev.addEventListener('click', prevLightbox);
+lbNext.addEventListener('click', nextLightbox);
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', (e) => {
+  if (lightbox.style.display === 'flex') {
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') prevLightbox();
+    if (e.key === 'ArrowRight') nextLightbox();
+  }
+});
+
+/* Category buttons */
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const cat = btn.dataset.cat;
+    renderGallery(cat);
+  });
+});
+
+/* Initial render */
+renderGallery(currentCategory);
+</script>
 </body>
 </html>
